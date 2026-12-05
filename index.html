@@ -1,95 +1,4 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سجل الأثاث المدرسي السحابي</title>
-<style>
-*{box-sizing:border-box}
-body{font-family:Tahoma,Arial;margin:0;background:#fff8f3;color:#3d2c20}
-#loginBox{max-width:420px;margin:40px auto;background:#fff;padding:25px;border-radius:12px;border:1px solid #f2cbb0;text-align:center}
-header{background:#d9651e;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;font-weight:bold;flex-wrap:wrap;gap:8px}
-nav{background:#fff;border-bottom:2px solid #f2cbb0;padding:8px 15px;display:flex;gap:8px;flex-wrap:wrap}
-nav button{background:#ffede0;border:1px solid #f2cbb0;padding:8px 14px;border-radius:6px;font-weight:bold;color:#7c3b15;cursor:pointer}
-nav button.on{background:#e06d26;color:#fff}
-main{max-width:1200px;margin:15px auto;padding:0 15px}
-.box{background:#fff;padding:15px;border-radius:8px;border:1px solid #fae0ce;margin-bottom:15px}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
-input,select{width:100%;padding:8px;border:1px solid #f2cbb0;border-radius:5px;margin-top:4px;font:inherit}
-label{font-size:12px;font-weight:bold;color:#7c3b15;display:block;text-align:right;margin-top:8px}
-.btn{background:#e06d26;color:#fff;border:none;padding:9px 16px;border-radius:5px;font-weight:bold;cursor:pointer;margin-top:10px}
-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
-th,td{border:1px solid #f5dccb;padding:7px;text-align:center}
-th{background:#ffede0}
-#sBox{display:none;position:fixed;inset:0;background:#fff;z-index:99;padding:20px;overflow:auto}
-@media print{.np{display:none!important}body.one #w{display:none!important}body.one #sBox{position:static;padding:0}}
-</style>
-</head>
-<body>
-<div id="loginBox">
-<h2 style="color:#d9651e;margin-top:0">☁️ بوابة سجل الأثاث المدرسي</h2>
-<label>الرقم الوطني للمدرسة<input id="lId" placeholder="الرقم الوطني"></label>
-<label>اسم المدرسة (للحساب الجديد)<input id="lName" placeholder="اسم المدرسة"></label>
-<label>اسم السكرتير/ة<input id="lSec" placeholder="اسم السكرتير/ة"></label>
-<label>كلمة السر الخاصة<input id="lPass" type="password" placeholder="كلمة السر"></label>
-<button class="btn" style="width:100%;margin-top:15px" onclick="doLogin()">دخول / فتح سجل المدرسة</button>
-</div>
-<div id="w" style="display:none">
-<header class="np"><span id="hs">🏫 المدرسة</span><button onclick="logout()" style="background:#fff;color:#d9651e;border:none;padding:6px 12px;border-radius:5px;font-weight:bold;cursor:pointer">🔒 خروج</button></header>
-<nav class="np">
-<button id="b1" class="on" onclick="sh(1)">📋 السجل</button>
-<button id="b2" onclick="sh(2)">📊 الجرد السنوي</button>
-<button id="b3" onclick="sh(3)">📑 الفهرس</button>
-<button id="b4" onclick="sh(4)">🏷️ الملصقات</button>
-<button id="b5" onclick="sh(5)">⚙️ اللجنة وكلمة السر</button>
-</nav>
-<main>
-<div id="p1" class="pg">
-<div class="box np"><input type="hidden" id="ei"><div class="g">
-<label>الصفحة<input id="pg" type="number" min="1" value="1"></label>
-<label>اسم الصنف<input id="nm"></label>
-<label>الرمز<input id="cd"></label>
-<label>الجهة<input id="pt"></label>
-<label>وارد (+)<input id="iq" type="number" value="0"></label>
-<label>مستند الإدخال<input id="di"></label>
-<label>تاريخ الإدخال<input id="ti" type="date"></label>
-<label>صادر (-)<input id="oq" type="number" value="0"></label>
-<label>مستند الإخراج<input id="do1"></label>
-<label>تاريخ الإخراج<input id="to1" type="date"></label>
-<label>الحالة<select id="st"><option>صالح</option><option>بحاجة لصيانة</option><option>تالف</option></select></label>
-</div>
-<button class="btn" id="bs" onclick="sv()">💾 حفظ الحركة</button>
-<button class="btn" style="background:#2e7d32" onclick="window.print()">🖨️ طباعة السجل</button>
-</div>
-<div class="box np"><input id="qBox" oninput="rn()" placeholder="🔍 بحث بالاسم أو الرمز أو رقم الصفحة..."></div>
-<div class="box" style="overflow-x:auto"><table><thead><tr><th>صفحة</th><th>الصنف</th><th>الرمز</th><th>الجهة</th><th>وارد</th><th>الإدخال</th><th>صادر</th><th>الإخراج</th><th>الرصيد</th><th>الحالة</th><th class="np">إجراءات</th></tr></thead><tbody id="tb1"></tbody></table></div>
-</div>
-<div id="p2" class="pg" style="display:none"><div class="box">
-<button class="btn np" onclick="window.print()">طباعة محضر الجرد</button>
-<h3 style="text-align:center">محضر الجرد السنوي للأثاث المدرسي</h3>
-<table><thead><tr><th>م</th><th>صفحة</th><th>الصنف</th><th>الرمز</th><th>الرصيد</th><th>الفعلي</th><th>الفرق</th><th>الحالة</th></tr></thead><tbody id="tb2"></tbody></table>
-<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:40px;text-align:center;font-weight:bold">
-<div>المعلم/ة المختص/ة<br><br><span id="m1">.......</span></div>
-<div>السكرتير/ة<br><br><span id="m2">.......</span></div>
-<div>النائب/ة<br><br><span id="m3">.......</span></div>
-<div>مدير/ة المدرسة<br><br><span id="m4">.......</span></div>
-</div></div></div>
-<div id="p3" class="pg" style="display:none"><div class="box"><button class="btn np" onclick="window.print()">طباعة الفهرس</button><table><thead><tr><th>م</th><th>الصنف</th><th>الرمز</th><th>الصفحة</th><th>الحالة</th><th>الرصيد</th></tr></thead><tbody id="tb3"></tbody></table></div></div>
-<div id="p4" class="pg" style="display:none"><div class="box"><button class="btn np" onclick="window.print()">طباعة الملصقات</button><div id="tb4" class="g" style="margin-top:10px"></div></div></div>
-<div id="p5" class="pg" style="display:none"><div class="box g">
-<label>اسم المدرسة<input id="snSet" oninput="sc()"></label>
-<label>مدير/ة المدرسة<input id="c4" oninput="sc()"></label>
-<label>النائب/ة<input id="c3" oninput="sc()"></label>
-<label>السكرتير/ة<input id="c2" oninput="sc()"></label>
-<label>المعلم/ة المختص/ة<input id="c1" oninput="sc()"></label>
-<label>أمين/ة العهدة<input id="cu" oninput="sc()"></label>
-<label>تغيير كلمة السر<input id="newPass" type="password" onchange="chgPass()"></label>
-</div></div>
-</main>
-</div>
-<div id="sBox"><div class="np" style="margin-bottom:10px"><button class="btn" style="background:#2e7d32" onclick="p1()">🖨️ طباعة صفحة الصنف</button> <button class="btn" style="background:#555" onclick="sBox.style.display='none'">إغلاق</button></div><div id="sBody"></div></div>
 <script>
-// الدفعة الأولى من كود التطبيق الأساسي للاتصال بقاعدة البيانات وتسجيل الدخول
 var CLOUD = "https://google.com";
 var curKey = "", db = [], cf = {}, iv = {};
 async function doLogin() {
@@ -106,6 +15,7 @@ async function doLogin() {
         localStorage.setItem(curKey + "_db", JSON.stringify(d.db || []));
         localStorage.setItem(curKey + "_iv", JSON.stringify(d.iv || {}));
       }
+    }
   } catch (e) {}
   var savedCf = JSON.parse(localStorage.getItem(curKey + "_cf") || "null");
   if (savedCf) {
@@ -125,71 +35,7 @@ async function doLogin() {
   pg.value = cf.pg || 1; nm.value = cf.nm || ""; cd.value = cf.cd || "";
   sc(); sh(1);
 }
-  var id = lId.value.trim(), n = lName.value.trim(), sec = lSec.value.trim(), pw = lPass.value.trim();
-  if (!id || !pw) return alert("أدخلي الرقم الوطني وكلمة السر");
-  curKey = "sch_" + id;
-    db = JSON.parse(localStorage.getItem(curKey + "_db") || "[]");
-  iv = JSON.parse(localStorage.getItem(curKey + "_iv") || "{}");
-  loginBox.style.display = "none"; w.style.display = "block";
-  snSet.value = cf.sn || ""; c1.value = cf.c1 || ""; c2.value = cf.c2 || "";
-  c3.value = cf.c3 || ""; c4.value = cf.c4 || ""; cu.value = cf.cu || "";
-  pg.value = cf.pg || 1; nm.value = cf.nm || ""; cd.value = cf.cd || "";
-  sc(); sh(1);
-}
-function upCloud() {
-  if (!curKey) return;
-  var x = new XMLHttpRequest();
 function upCloud() {
   if (!curKey) return;
   fetch(CLOUD + curKey, { method: "POST", mode: "no-cors", body: JSON.stringify({ cf: cf, db: db, iv: iv }) });
 }
-  x.send(JSON.stringify({ cf: cf, db: db, iv: iv }));
-}
-function logout() { upCloud(); curKey = ""; lPass.value = ""; w.style.display = "none"; loginBox.style.display = "block"; }
-function chgPass() { var p = newPass.value.trim(); if (p) { cf.pw = p; localStorage.setItem(curKey + "_cf", JSON.stringify(cf)); upCloud(); newPass.value = ""; alert("تم تحديث كلمة السر"); } }
-function sh(n) { for (var i = 1; i <= 5; i++) { document.getElementById("p" + i).style.display = i == n ? "block" : "none"; document.getElementById("b" + i).className = i == n ? "on" : ""; } rn(); }
-function sc() {
-  cf.sn = snSet.value || cf.sn; cf.c1 = c1.value; cf.c2 = c2.value; cf.c3 = c3.value; cf.c4 = c4.value; cf.cu = cu.value; cf.pg = pg.value; cf.nm = nm.value; cf.cd = cd.value;
-  localStorage.setItem(curKey + "_cf", JSON.stringify(cf));
-  hs.textContent = "🏫 " + cf.sn + " (" + cf.sid + ")";
-  m1.textContent = cf.c1 || "......."; m2.textContent = cf.c2 || "......."; m3.textContent = cf.c3 || "......."; m4.textContent = cf.c4 || ".......";
-}
-function sv() {
-  if (!nm.value || !cd.value) return alert("أدخلي الصنف والرمز");
-  var o = { id: ei.value ? +ei.value : Date.now(), pg: +pg.value || 1, nm: nm.value.trim(), cd: cd.value.trim(), pt: pt.value, iq: +iq.value, di: di.value, ti: ti.value, oq: +oq.value, do1: do1.value, to1: to1.value, st: st.value };
-  if (ei.value) db = db.map(x => x.id == o.id ? o : x); else db.push(o);
-  db.sort((a, b) => a.pg - b.pg || a.id - b.id);
-  localStorage.setItem(curKey + "_db", JSON.stringify(db));
-  sc(); upCloud();
-  ei.value = ""; bs.textContent = "💾 حفظ الحركة"; pt.value = ""; iq.value = 0; di.value = ""; ti.value = ""; oq.value = 0; do1.value = ""; to1.value = ""; rn();
-}
-function ed(id) { var r = db.find(x => x.id == id); if (!r) return; ei.value = r.id; pg.value = r.pg; nm.value = r.nm; cd.value = r.cd; pt.value = r.pt || ""; iq.value = r.iq; di.value = r.di || ""; ti.value = r.ti || ""; oq.value = r.oq; do1.value = r.do1 || ""; to1.value = r.to1 || ""; st.value = r.st; bs.textContent = "✅ حفظ التعديل"; window.scrollTo(0, 0); }
-function dl(id) { if (!confirm("حذف الحركة؟")) return; db = db.filter(x => x.id != id); localStorage.setItem(curKey + "_db", JSON.stringify(db)); upCloud(); rn(); }
-function ui(k, v) { iv[k] = +v; localStorage.setItem(curKey + "_iv", JSON.stringify(iv)); upCloud(); rn(); }
-function p1() { document.body.className = "one"; window.print(); document.body.className = ""; }
-function op(k) {
-  var a = db.filter(r => (r.pg + "|" + r.cd + "|" + r.nm) == k), b = 0, t = "";
-  a.forEach((r, i) => { b += r.iq - r.oq; t += "<tr><td>" + (i + 1) + "</td><td>" + r.pt + "</td><td>" + r.iq + "</td><td>" + r.di + " " + r.ti + "</td><td>" + r.oq + "</td><td>" + r.do1 + " " + r.to1 + "</td><td><b>" + b + "</b></td><td>" + r.st + "</td></tr>"; });
-  sBody.innerHTML = "<h3>المدرسة: " + cf.sn + " (" + cf.sid + ") | الصنف: " + a[0].nm + " (" + a[0].cd + ") | صفحة: " + a[0].pg + " | الرصيد: " + b + "</h3><table><thead><tr><th>م</th><th>الجهة</th><th>وارد</th><th>الإدخال</th><th>صادر</th><th>الإخراج</th><th>الرصيد</th><th>الحالة</th></tr></thead><tbody>" + t + "</tbody></table><p style='margin-top:30px;font-weight:bold'>أمين/ة العهدة: " + (cf.cu || "...........") + " &nbsp;&nbsp;&nbsp;&nbsp; مدير/ة المدرسة: " + (cf.c4 || "...........") + "</p>";
-  sBox.style.display = "block";
-}
-function rn() {
-  db.sort((a, b) => a.pg - b.pg || a.id - b.id);
-  var q = (qBox.value || "").trim().toLowerCase(), g = {}, h1 = "", h2 = "", h3 = "", h4 = "";
-  db.forEach(r => {
-    var k = r.pg + "|" + r.cd + "|" + r.nm;
-    if (!g[k]) g[k] = { pg: r.pg, nm: r.nm, cd: r.cd, st: r.st, b: 0 };
-    g[k].b += r.iq - r.oq; g[k].st = r.st;
-    if (q && !r.nm.toLowerCase().includes(q) && !r.cd.toLowerCase().includes(q) && String(r.pg) != q) return;
-    h1 += "<tr><td><b>" + r.pg + "</b></td><td>" + r.nm + "</td><td>" + r.cd + "</td><td>" + r.pt + "</td><td>" + r.iq + "</td><td>" + r.di + " " + r.ti + "</td><td>" + r.oq + "</td><td>" + r.do1 + " " + r.to1 + "</td><td><b>" + g[k].b + "</b></td><td>" + r.st + "</td><td class='np'><button onclick='op(\"" + k + "\")'>صنف</button> <button onclick='ed(" + r.id + ")'>تعديل</button> <button onclick='dl(" + r.id + ")'>X</button></td></tr>";
-  });
-  tb1.innerHTML = h1 || "<tr><td colspan='11'>لا توجد سجلات</td></tr>";
-  Object.keys(g).sort((a, b) => g[a].pg - g[b].pg).forEach((k, i) => {
-    var x = g[k], a = iv[k] != null ? iv[k] : x.b, df = a - x.b;
-    h2 += "<tr><td>" + (i + 1) + "</td><td>" + x.pg + "</td><td>" + x.nm + "</td><td>" + x.cd + "</td><td>" + x.b + "</td><td><input type='number' value='" + a + "' style='width:60px' onchange='ui(\"" + k + "\",this.value)'></td><td>" + (df == 0 ? "مطابق" : df) + "</td><td>" + x.st + "</td></tr>";
-    h3 += "<tr><td>" + (i + 1) + "</td><td>" + x.nm + "</td><td>" + x.cd + "</td><td>" + x.pg + "</td><td>" + x.st + "</td><td><b>" + x.b + "</b></td></tr>";
-    h4 += "<div style='border:1px dashed #000;padding:8px;text-align:center'><small>" + cf.sn + "</small><br><b>" + x.nm + "</b><br>الرمز: " + x.cd + " | صفحة: " + x.pg + "</div>";
-  });
-  tb2.innerHTML = h2; tb3.innerHTML = h3; tb4.innerHTML = h4;
-}
-</script></body></html>
