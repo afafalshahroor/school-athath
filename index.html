@@ -1,3 +1,93 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجل الأثاث المدرسي السحابي</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Tahoma,Arial;margin:0;background:#fff8f3;color:#3d2c20}
+#loginBox{max-width:420px;margin:40px auto;background:#fff;padding:25px;border-radius:12px;border:1px solid #f2cbb0;text-align:center}
+header{background:#d9651e;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;font-weight:bold;flex-wrap:wrap;gap:8px}
+nav{background:#fff;border-bottom:2px solid #f2cbb0;padding:8px 15px;display:flex;gap:8px;flex-wrap:wrap}
+nav button{background:#ffede0;border:1px solid #f2cbb0;padding:8px 14px;border-radius:6px;font-weight:bold;color:#7c3b15;cursor:pointer}
+nav button.on{background:#e06d26;color:#fff}
+main{max-width:1200px;margin:15px auto;padding:0 15px}
+.box{background:#fff;padding:15px;border-radius:8px;border:1px solid #fae0ce;margin-bottom:15px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+input,select{width:100%;padding:8px;border:1px solid #f2cbb0;border-radius:5px;margin-top:4px;font:inherit}
+label{font-size:12px;font-weight:bold;color:#7c3b15;display:block;text-align:right;margin-top:8px}
+.btn{background:#e06d26;color:#fff;border:none;padding:9px 16px;border-radius:5px;font-weight:bold;cursor:pointer;margin-top:10px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+th,td{border:1px solid #f5dccb;padding:7px;text-align:center}
+th{background:#ffede0}
+#sBox{display:none;position:fixed;inset:0;background:#fff;z-index:99;padding:20px;overflow:auto}
+@media print{.np{display:none!important}body.one #w{display:none!important}body.one #sBox{position:static;padding:0}}
+</style>
+</head>
+<body>
+<div id="loginBox">
+<h2 style="color:#d9651e;margin-top:0">☁️ بوابة سجل الأثاث المدرسي</h2>
+<label>الرقم الوطني للمدرسة<input id="lId" placeholder="الرقم الوطني"></label>
+<label>اسم المدرسة (للحساب الجديد)<input id="lName" placeholder="اسم المدرسة"></label>
+<label>اسم السكرتير/ة<input id="lSec" placeholder="اسم السكرتير/ة"></label>
+<label>كلمة السر الخاصة<input id="lPass" type="password" placeholder="كلمة السر"></label>
+<button class="btn" style="width:100%;margin-top:15px" onclick="doLogin()">دخول / فتح سجل المدرسة</button>
+</div>
+<div id="w" style="display:none">
+<header class="np"><span id="hs">🏫 المدرسة</span><button onclick="logout()" style="background:#fff;color:#d9651e;border:none;padding:6px 12px;border-radius:5px;font-weight:bold;cursor:pointer">🔒 خروج</button></header>
+<nav class="np">
+<button id="b1" class="on" onclick="sh(1)">📋 السجل</button>
+<button id="b2" onclick="sh(2)">📊 الجرد السنوي</button>
+<button id="b3" onclick="sh(3)">📑 الفهرس</button>
+<button id="b4" onclick="sh(4)">🏷️ الملصقات</button>
+<button id="b5" onclick="sh(5)">⚙️ اللجنة وكلمة السر</button>
+</nav>
+<main>
+<div id="p1" class="pg">
+<div class="box np"><input type="hidden" id="ei"><div class="g">
+<label>الصفحة<input id="pg" type="number" min="1" value="1"></label>
+<label>اسم الصنف<input id="nm"></label>
+<label>الرمز<input id="cd"></label>
+<label>الجهة<input id="pt"></label>
+<label>وارد (+)<input id="iq" type="number" value="0"></label>
+<label>مستند الإدخال<input id="di"></label>
+<label>تاريخ الإدخال<input id="ti" type="date"></label>
+<label>صادر (-)<input id="oq" type="number" value="0"></label>
+<label>مستند الإخراج<input id="do1"></label>
+<label>تاريخ الإخراج<input id="to1" type="date"></label>
+<label>الحالة<select id="st"><option>صالح</option><option>بحاجة لصيانة</option><option>تالف</option></select></label>
+</div>
+<button class="btn" id="bs" onclick="sv()">💾 حفظ الحركة</button>
+<button class="btn" style="background:#2e7d32" onclick="window.print()">🖨️ طباعة السجل</button>
+</div>
+<div class="box np"><input id="qBox" oninput="rn()" placeholder="🔍 بحث بالاسم أو الرمز أو رقم الصفحة..."></div>
+<div class="box" style="overflow-x:auto"><table><thead><tr><th>صفحة</th><th>الصنف</th><th>الرمز</th><th>الجهة</th><th>وارد</th><th>الإدخال</th><th>صادر</th><th>الإخراج</th><th>الرصيد</th><th>الحالة</th><th class="np">إجراءات</th></tr></thead><tbody id="tb1"></tbody></table></div>
+</div>
+<div id="p2" class="pg" style="display:none"><div class="box">
+<button class="btn np" onclick="window.print()">طباعة محضر الجرد</button>
+<h3 style="text-align:center">محضر الجرد السنوي للأثاث المدرسي</h3>
+<table><thead><tr><th>م</th><th>صفحة</th><th>الصنف</th><th>الرمز</th><th>الرصيد</th><th>الفعلي</th><th>الفرق</th><th>الحالة</th></tr></thead><tbody id="tb2"></tbody></table>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:40px;text-align:center;font-weight:bold">
+<div>المعلم/ة المختص/ة<br><br><span id="m1">.......</span></div>
+<div>السكرتير/ة<br><br><span id="m2">.......</span></div>
+<div>النائب/ة<br><br><span id="m3">.......</span></div>
+<div>مدير/ة المدرسة<br><br><span id="m4">.......</span></div>
+</div></div></div>
+<div id="p3" class="pg" style="display:none"><div class="box"><button class="btn np" onclick="window.print()">طباعة الفهرس</button><table><thead><tr><th>م</th><th>الصنف</th><th>الرمز</th><th>الصفحة</th><th>الحالة</th><th>الرصيد</th></tr></thead><tbody id="tb3"></tbody></table></div></div>
+<div id="p4" class="pg" style="display:none"><div class="box"><button class="btn np" onclick="window.print()">طباعة الملصقات</button><div id="tb4" class="g" style="margin-top:10px"></div></div></div>
+<div id="p5" class="pg" style="display:none"><div class="box g">
+<label>اسم المدرسة<input id="snSet" oninput="sc()"></label>
+<label>مدير/ة المدرسة<input id="c4" oninput="sc()"></label>
+<label>النائب/ة<input id="c3" oninput="sc()"></label>
+<label>السكرتير/ة<input id="c2" oninput="sc()"></label>
+<label>المعلم/ة المختص/ة<input id="c1" oninput="sc()"></label>
+<label>أمين/ة العهدة<input id="cu" oninput="sc()"></label>
+<label>تغيير كلمة السر<input id="newPass" type="password" onchange="chgPass()"></label>
+</div></div>
+</main>
+</div>
+<div id="sBox"><div class="np" style="margin-bottom:10px"><button class="btn" style="background:#2e7d32" onclick="p1()">🖨️ طباعة صفحة الصنف</button> <button class="btn" style="background:#555" onclick="sBox.style.display='none'">إغلاق</button></div><div id="sBody"></div></div>
 <script>
 var CLOUD = "https://google.com";
 var curKey = "", db = [], cf = {}, iv = {};
