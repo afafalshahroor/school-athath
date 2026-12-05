@@ -161,4 +161,32 @@ function ed(id) { var r = db.find(x => x.id == id); if (!r) return; ei.value = r
 function dl(id) { if (!confirm("حذف الحركة؟")) return; db = db.filter(x => x.id != id); localStorage.setItem(curKey + "_db", JSON.stringify(db)); upCloud(); rn(); }
 function ui(k, v) { iv[k] = +v; localStorage.setItem(curKey + "_iv", JSON.stringify(iv)); upCloud(); rn(); }
 function p1() { document.body.className = "one"; window.print(); document.body.className = ""; }
+function op(k) {
+  var a = db.filter(r => (r.pg + "|" + r.cd + "|" + r.nm) == k), b = 0, t = "";
+  a.forEach((r, i) => { b += r.iq - r.oq; t += "<tr><td>" + (i + 1) + "</td><td>" + r.pt + "</td><td>" + r.iq + "</td><td>" + r.di + " " + r.ti + "</td><td>" + r.oq + "</td><td>" + r.do1 + " " + r.to1 + "</td><td><b>" + b + "</b></td><td>" + r.st + "</td></tr>"; });
+  sBody.innerHTML = "<h3>المدرسة: " + cf.sn + " (" + cf.sid + ") | الصنف: " + a[0].nm + " (" + a[0].cd + ") | صفحة: " + a[0].pg + " | الرصيد: " + b + "</h3><table><thead><tr><th>م</th><th>الجهة</th><th>وارد</th><th>الإدخال</th><th>صادر</th><th>الإخراج</th><th>الرصيد</th><th>الحالة</th></tr></thead><tbody>" + t + "</tbody></table><p style='margin-top:30px;font-weight:bold'>أمين/ة العهدة: " + (cf.cu || "...........") + " &nbsp;&nbsp;&nbsp;&nbsp; مدير/ة المدرسة: " + (cf.c4 || "...........") + "</p>";
+  sBox.style.display = "block";
+}
+function rn() {
+  db.sort((a, b) => a.pg - b.pg || a.id - b.id);
+  var q = (qBox.value || "").trim().toLowerCase(), g = {}, h1 = "", h2 = "", h3 = "", h4 = "";
+  db.forEach(r => {
+    var k = r.pg + "|" + r.cd + "|" + r.nm;
+    if (!g[k]) g[k] = { pg: r.pg, nm: r.nm, cd: r.cd, st: r.st, b: 0 };
+    g[k].b += r.iq - r.oq; g[k].st = r.st;
+    if (q && !r.nm.toLowerCase().includes(q) && !r.cd.toLowerCase().includes(q) && String(r.pg) != q) return;
+    h1 += "<tr><td><b>" + r.pg + "</b></td><td>" + r.nm + "</td><td>" + r.cd + "</td><td>" + r.pt + "</td><td>" + r.iq + "</td><td>" + r.di + " " + r.ti + "</td><td>" + r.oq + "</td><td>" + r.do1 + " " + r.to1 + "</td><td><b>" + g[k].b + "</b></td><td>" + r.st + "</td><td class='np'><button onclick='op(\"" + k + "\")'>صنف</button> <button onclick='ed(" + r.id + ")'>تعديل</button> <button onclick='dl(" + r.id + ")'>X</button></td></tr>";
+  });
+  tb1.innerHTML = h1 || "<tr><td colspan='11'>لا توجد سجلات</td></tr>";
+  Object.keys(g).sort((a, b) => g[a].pg - g[b].pg).forEach((k, i) => {
+    var x = g[k], a = iv[k] != null ? iv[k] : x.b, df = a - x.b;
+    h2 += "<tr><td>" + (i + 1) + "</td><td>" + x.pg + "</td><td>" + x.nm + "</td><td>" + x.cd + "</td><td>" + x.b + "</td><td><input type='number' value='" + a + "' style='width:60px' onchange='ui(\"" + k + "\",this.value)'></td><td>" + (df == 0 ? "مطابق" : df) + "</td><td>" + x.st + "</td></tr>";
+    h3 += "<tr><td>" + (i + 1) + "</td><td>" + x.nm + "</td><td>" + x.cd + "</td><td>" + x.pg + "</td><td>" + x.st + "</td><td><b>" + x.b + "</b></td></tr>";
+    h4 += "<div style='border:1px dashed #000;padding:8px;text-align:center'><small>" + cf.sn + "</small><br><b>" + x.nm + "</b><br>الرمز: " + x.cd + " | صفحة: " + x.pg + "</div>";
+  });
+  tb2.innerHTML = h2; tb3.innerHTML = h3; tb4.innerHTML = h4;
+}
+</script>
+</body>
+</html>
 
