@@ -60,6 +60,9 @@ th{background:#ffede0}
 </div>
 <button class="btn" id="bs" onclick="sv()">💾 حفظ الحركة</button>
 <button class="btn" style="background:#2e7d32" onclick="window.print()">🖨️ طباعة السجل</button>
+<button class="btn" style="background:#2b7a78" onclick="exp()">⬇️ حفظ ملف للموبايل</button>
+<button class="btn" style="background:#4a6fa5" onclick="imp.click()">⬆️ فتح ملف من الحاسوب</button>
+<input type="file" id="imp" style="display:none" onchange="lod(event)">
 </div>
 <div class="box np"><input id="qBox" oninput="rn()" placeholder="🔍 بحث بالاسم أو الرمز أو رقم الصفحة..."></div>
 <div class="box" style="overflow-x:auto"><table><thead><tr><th>صفحة</th><th>الصنف</th><th>الرمز</th><th>الجهة</th><th>وارد</th><th>الإدخال</th><th>صادر</th><th>الإخراج</th><th>الرصيد</th><th>الحالة</th><th class="np">إجراءات</th></tr></thead><tbody id="tb1"></tbody></table></div>
@@ -144,6 +147,8 @@ tb1.innerHTML=h1||"<tr><td colspan='11'>لا توجد سجلات</td></tr>";
 Object.keys(g).sort((a,b)=>g[a].pg-g[b].pg).forEach((k,i)=>{var x=g[k],a=iv[k]!=null?iv[k]:x.b,df=a-x.b;h2+="<tr><td>"+(i+1)+"</td><td>"+x.pg+"</td><td>"+x.nm+"</td><td>"+x.cd+"</td><td>"+x.b+"</td><td><input type='number' value='"+a+"' style='width:60px' onchange='ui(\""+k+"\",this.value)'></td><td>"+(df==0?"مطابق":df)+"</td><td>"+x.st+"</td></tr>";h3+="<tr><td>"+(i+1)+"</td><td>"+x.nm+"</td><td>"+x.cd+"</td><td>"+x.pg+"</td><td>"+x.st+"</td><td><b>"+x.b+"</b></td></tr>";h4+="<div style='border:1px dashed #000;padding:8px;text-align:center'><small>"+cf.sn+"</small><br><b>"+x.nm+"</b><br>الرمز: "+x.cd+" | صفحة: "+x.pg+"</div>";});
 tb2.innerHTML=h2;tb3.innerHTML=h3;tb4.innerHTML=h4;
 }
+  function exp(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({db:db,cf:cf,iv:iv})]));a.download=cf.sn+".json";a.click();}
+function lod(e){var r=new FileReader();r.onload=function(v){var d=JSON.parse(v.target.result);db=d.db;cf=d.cf;iv=d.iv;sc();rn();alert("تم نقل البيانات بنجاح!");};r.readAsText(e.target.files[0]);}
 </script>
 </body>
 </html>
