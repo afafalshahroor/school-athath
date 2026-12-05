@@ -91,7 +91,7 @@ th{background:#ffede0}
 <script>
 var CLOUD = "https://google.com";
 var curKey = "", db = [], cf = {}, iv = {};
-  function doLogin() {
+function doLogin() {
   var id = lId.value.trim(), n = lName.value.trim(), sec = lSec.value.trim(), pw = lPass.value.trim();
   if (!id || !pw) return alert("أدخلي الرقم الوطني وكلمة السر");
   curKey = "sch_" + id;
@@ -114,27 +114,6 @@ var curKey = "", db = [], cf = {}, iv = {};
   scTag.src = CLOUD + curKey + "&cb=_cb";
   document.body.appendChild(scTag);
 }
- {
-  var id = lId.value.trim(), n = lName.value.trim(), sec = lSec.value.trim(), pw = lPass.value.trim();
-  if (!id || !pw) return alert("أدخلي الرقم الوطني وكلمة السر");
-  curKey = "sch_" + id;
-  var scTag = document.createElement("script");
-  window._cb = function(txt) {
-    if (txt) {
-      var d = JSON.parse(txt);
-      if (d && d.cf) {
-        localStorage.setItem(curKey + "_cf", JSON.stringify(d.cf));
-        localStorage.setItem(curKey + "_db", JSON.stringify(d.db || []));
-        localStorage.setItem(curKey + "_iv", JSON.stringify(d.iv || {}));
-      }
-    }
-    finishLogin(id, n, sec, pw);
-  };
-  scTag.onerror = function() { finishLogin(id, n, sec, pw); };
-  scTag.src = CLOUD + curKey + "&cb=_cb";
-  document.body.appendChild(scTag);
-}
-function finishLogin(id, n, sec, pw) {
   var savedCf = JSON.parse(localStorage.getItem(curKey + "_cf") || "null");
   if (savedCf) {
     if (savedCf.pw !== pw) return alert("كلمة السر غير صحيحة");
