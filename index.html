@@ -79,7 +79,8 @@ th{background:#ffede0}
 </div>
 <!-- نافذة الطباعة والتحكم -->
 <script>
-var CLOUD = "https://firebaseio.com";
+var DB_ID = "electronic-athath-default-rtdb";
+var CLOUD = "https://" + DB_ID + "about:sanitized";
 var curKey = "", db = [], cf = {}, iv = {};
 async function doLogin() {
   var id = lId.value.trim(), n = lName.value.trim(), sec = lSec.value.trim(), pw = lPass.value.trim();
@@ -120,9 +121,10 @@ function upCloud() {
   if (!curKey) return;
   fetch(CLOUD + curKey + ".json", {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ cf: cf, db: db, iv: iv })
-  }).catch(function(e) { console.log(e); });
+  }).then(r => {
+    if (!r.ok) alert("تنبيه السحابة: تأكدي من تفعيل Rules على true في Firebase");
+  }).catch(() => alert("تعذر الاتصال بالسحابة، تحققي من الإنترنت"));
 }
 function logout() { upCloud(); curKey = ""; lPass.value = ""; w.style.display = "none"; loginBox.style.display = "block"; }
 function chgPass() { var p = newPass.value.trim(); if (p) { cf.pw = p; localStorage.setItem(curKey + "_cf", JSON.stringify(cf)); upCloud(); newPass.value = ""; alert("تم تحديث كلمة السر"); } }
