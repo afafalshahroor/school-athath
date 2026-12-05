@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سجل الأثاث المدرسي السحابي</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:Tahoma,Arial;margin:0;background:#fff8f3;color:#3d2c20}
@@ -107,7 +107,7 @@ function finishLogin(id, n, sec, pw) {
     cf = { sn: n, sid: id, c2: sec, pw: pw };
     localStorage.setItem(curKey + "_cf", JSON.stringify(cf));
     upCloud();
-  }
+      }
   db = JSON.parse(localStorage.getItem(curKey + "_db") || "[]");
   iv = JSON.parse(localStorage.getItem(curKey + "_iv") || "{}");
   loginBox.style.display = "none"; w.style.display = "block";
@@ -118,7 +118,11 @@ function finishLogin(id, n, sec, pw) {
 }
 function upCloud() {
   if (!curKey) return;
-  fetch(CLOUD + curKey + ".json", { method: "PUT", body: JSON.stringify({ cf: cf, db: db, iv: iv }) });
+  fetch(CLOUD + curKey + ".json", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ cf: cf, db: db, iv: iv })
+  }).catch(function(e) { console.log(e); });
 }
 function logout() { upCloud(); curKey = ""; lPass.value = ""; w.style.display = "none"; loginBox.style.display = "block"; }
 function chgPass() { var p = newPass.value.trim(); if (p) { cf.pw = p; localStorage.setItem(curKey + "_cf", JSON.stringify(cf)); upCloud(); newPass.value = ""; alert("تم تحديث كلمة السر"); } }
