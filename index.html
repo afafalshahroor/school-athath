@@ -95,6 +95,7 @@ function doLogin() {
   var id = lId.value.trim(), n = lName.value.trim(), sec = lSec.value.trim(), pw = lPass.value.trim();
   if (!id || !pw) return alert("أدخلي الرقم الوطني وكلمة السر");
   curKey = "sch_" + id;
+  localStorage.removeItem(curKey + "_cf");
   var done = false;
   var tm = setTimeout(function() { if (!done) { done = true; finishLogin(id, n, sec, pw); } }, 2500);
   window._cb = function(txt) {
@@ -138,10 +139,8 @@ function finishLogin(id, n, sec, pw) {
   pg.value = cf.pg || 1; nm.value = cf.nm || ""; cd.value = cf.cd || "";
   sc(); sh(1);
 }
-function upCloud() {
-  if (!curKey) return;
-  fetch(CLOUD + curKey, { method: "POST", mode: "no-cors", body: JSON.stringify({ cf: cf, db: db, iv: iv }) });
-}
+  function upCloud(){if(!curKey)return;var
+ s=document.createElement("script");s.src=CLOUD+curKey+"&v="+encodeURIComponent(JSON.stringify({cf:cf,db:db,iv:iv}))+"&t="+Date.now();document.body.appendChild(s);}
 function logout() { upCloud(); curKey = ""; lPass.value = ""; w.style.display = "none"; loginBox.style.display = "block"; }
 function chgPass() { var p = newPass.value.trim(); if (p) { cf.pw = p; localStorage.setItem(curKey + "_cf", JSON.stringify(cf)); upCloud(); newPass.value = ""; alert("تم تحديث كلمة السر"); } }
 function sh(n) { for (var i = 1; i <= 5; i++) { document.getElementById("p" + i).style.display = i == n ? "block" : "none"; document.getElementById("b" + i).className = i == n ? "on" : ""; } rn(); }
