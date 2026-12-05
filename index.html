@@ -106,7 +106,6 @@ async function doLogin() {
         localStorage.setItem(curKey + "_db", JSON.stringify(d.db || []));
         localStorage.setItem(curKey + "_iv", JSON.stringify(d.iv || {}));
       }
-    }
   } catch (e) {}
   var savedCf = JSON.parse(localStorage.getItem(curKey + "_cf") || "null");
   if (savedCf) {
