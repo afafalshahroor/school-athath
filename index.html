@@ -89,8 +89,7 @@ th{background:#ffede0}
 </div>
 <div id="sBox"><div class="np" style="margin-bottom:10px"><button class="btn" style="background:#2e7d32" onclick="p1()">🖨️ طباعة صفحة الصنف</button> <button class="btn" style="background:#555" onclick="sBox.style.display='none'">إغلاق</button></div><div id="sBody"></div></div>
 <script>
-var CLOUD = "https://firebaseio.com";
-
+  var CLOUD = "https://firebaseio.com";
 var curKey = "", db = [], cf = {}, iv = {};
 async function doLogin() {
   var id = lId.value.trim(), n = lName.value.trim(), sec = lSec.value.trim(), pw = lPass.value.trim();
@@ -108,29 +107,42 @@ async function doLogin() {
   } catch (e) {}
   finishLogin(id, n, sec, pw);
 }
-
+function finishLogin(id, n, sec, pw) {
+  var savedCf = JSON.parse(localStorage.getItem(curKey + "_cf") || "null");
+  if (savedCf) {
+    if (savedCf.pw !== pw) return alert("كلمة السر غير صحيحة");
+    cf = savedCf;
+  } else {
+    if (!n) return alert("أدخلي اسم المدرسة");
+    cf = { sn: n, sid: id, c2: sec, pw: pw };
+    localStorage.setItem(curKey + "_cf", JSON.stringify(cf));
+    upCloud();
+  }
+  db = JSON.parse(localStorage.getItem(curKey + "_db") || "[]");
+  iv = JSON.parse(localStorage.getItem(curKey + "_iv") || "{}");
+  loginBox.style.display = "none"; w.style.display = "block";
+  snSet.value = cf.sn || ""; c1.value = cf.c1 || ""; c2.value = cf.c2 || "";
+  c3.value = cf.c3 || ""; c4.value = cf.c4 || ""; cu.value = cf.cu || "";
+  pg.value = cf.pg || 1; nm.value = cf.nm || ""; cd.value = cf.cd || "";
+  sc(); sh(1);
+}
+var CLOUD = "https://firebaseio.com";
+var curKey = "", db = [], cf = {}, iv = {};
+async function doLogin() {
   var id = lId.value.trim(), n = lName.value.trim(), sec = lSec.value.trim(), pw = lPass.value.trim();
   if (!id || !pw) return alert("أدخلي الرقم الوطني وكلمة السر");
   curKey = "sch_" + id;
   localStorage.removeItem(curKey + "_cf");
-  var done = false;
-  var tm = setTimeout(function() { if (!done) { done = true; finishLogin(id, n, sec, pw); } }, 3000);
-  window._cb = function(txt) {
-    if (done) return; done = true; clearTimeout(tm);
-    if (txt) {
-      var d = JSON.parse(txt);
-      if (d && d.cf) {
-        localStorage.setItem(curKey + "_cf", JSON.stringify(d.cf));
-        localStorage.setItem(curKey + "_db", JSON.stringify(d.db || []));
-        localStorage.setItem(curKey + "_iv", JSON.stringify(d.iv || {}));
-      }
+  try {
+    var res = await fetch(CLOUD + curKey + ".json");
+    var d = await res.json();
+    if (d && d.cf) {
+      localStorage.setItem(curKey + "_cf", JSON.stringify(d.cf));
+      localStorage.setItem(curKey + "_db", JSON.stringify(d.db || []));
+      localStorage.setItem(curKey + "_iv", JSON.stringify(d.iv || {}));
     }
-    finishLogin(id, n, sec, pw);
-  };
-  var scTag = document.createElement("script");
-  scTag.onerror = function() { if (!done) { done = true; clearTimeout(tm); finishLogin(id, n, sec, pw); } };
-  scTag.src = CLOUD + curKey + "&cb=_cb&t=" + Date.now();
-  document.body.appendChild(scTag);
+  } catch (e) {}
+  finishLogin(id, n, sec, pw);
 }
 function finishLogin(id, n, sec, pw) {
   var savedCf = JSON.parse(localStorage.getItem(curKey + "_cf") || "null");
@@ -141,10 +153,7 @@ function finishLogin(id, n, sec, pw) {
     if (!n) return alert("أدخلي اسم المدرسة");
     cf = { sn: n, sid: id, c2: sec, pw: pw };
     localStorage.setItem(curKey + "_cf", JSON.stringify(cf));
-function upCloud() {
-  if (!curKey) return;
-  fetch(CLOUD + curKey + ".json", { method: "PUT", body: JSON.stringify({ cf: cf, db: db, iv: iv }) });
-}
+    upCloud();
   }
   db = JSON.parse(localStorage.getItem(curKey + "_db") || "[]");
   iv = JSON.parse(localStorage.getItem(curKey + "_iv") || "{}");
@@ -154,59 +163,5 @@ function upCloud() {
   pg.value = cf.pg || 1; nm.value = cf.nm || ""; cd.value = cf.cd || "";
   sc(); sh(1);
 }
-function upCloud() {
-  if (!curKey) return;
-  var s = document.createElement("script");
-  s.src = CLOUD + curKey + "&v=" + encodeURIComponent(JSON.stringify({ cf: cf, db: db, iv: iv })) + "&t=" + Date.now();
-  document.body.appendChild(s);
-}
-function logout() { upCloud(); curKey = ""; lPass.value = ""; w.style.display = "none"; loginBox.style.display = "block"; }
-function chgPass() { var p = newPass.value.trim(); if (p) { cf.pw = p; localStorage.setItem(curKey + "_cf", JSON.stringify(cf)); upCloud(); newPass.value = ""; alert("تم تحديث كلمة السر"); } }
-function sh(n) { for (var i = 1; i <= 5; i++) { document.getElementById("p" + i).style.display = i == n ? "block" : "none"; document.getElementById("b" + i).className = i == n ? "on" : ""; } rn(); }
-function sc() {
-  cf.sn = snSet.value || cf.sn; cf.c1 = c1.value; cf.c2 = c2.value; cf.c3 = c3.value; cf.c4 = c4.value; cf.cu = cu.value; cf.pg = pg.value; cf.nm = nm.value; cf.cd = cd.value;
-  localStorage.setItem(curKey + "_cf", JSON.stringify(cf));
-  hs.textContent = "🏫 " + cf.sn + " (" + cf.sid + ")";
-  m1.textContent = cf.c1 || "......."; m2.textContent = cf.c2 || "......."; m3.textContent = cf.c3 || "......."; m4.textContent = cf.c4 || ".......";
-}
-function sv() {
-  if (!nm.value || !cd.value) return alert("أدخلي الصنف والرمز");
-  var o = { id: ei.value ? +ei.value : Date.now(), pg: +pg.value || 1, nm: nm.value.trim(), cd: cd.value.trim(), pt: pt.value, iq: +iq.value, di: di.value, ti: ti.value, oq: +oq.value, do1: do1.value, to1: to1.value, st: st.value };
-  if (ei.value) db = db.map(x => x.id == o.id ? o : x); else db.push(o);
-  db.sort((a, b) => a.pg - b.pg || a.id - b.id);
-  localStorage.setItem(curKey + "_db", JSON.stringify(db));
-  sc(); upCloud();
-  ei.value = ""; bs.textContent = "💾 حفظ الحركة"; pt.value = ""; iq.value = 0; di.value = ""; ti.value = ""; oq.value = 0; do1.value = ""; to1.value = ""; rn();
-}
-function ed(id) { var r = db.find(x => x.id == id); if (!r) return; ei.value = r.id; pg.value = r.pg; nm.value = r.nm; cd.value = r.cd; pt.value = r.pt || ""; iq.value = r.iq; di.value = r.di || ""; ti.value = r.ti || ""; oq.value = r.oq; do1.value = r.do1 || ""; to1.value = r.to1 || ""; st.value = r.st; bs.textContent = "✅ حفظ التعديل"; window.scrollTo(0, 0); }
-function dl(id) { if (!confirm("حذف الحركة؟")) return; db = db.filter(x => x.id != id); localStorage.setItem(curKey + "_db", JSON.stringify(db)); upCloud(); rn(); }
-function ui(k, v) { iv[k] = +v; localStorage.setItem(curKey + "_iv", JSON.stringify(iv)); upCloud(); rn(); }
-function p1() { document.body.className = "one"; window.print(); document.body.className = ""; }
-function op(k) {
-  var a = db.filter(r => (r.pg + "|" + r.cd + "|" + r.nm) == k), b = 0, t = "";
-  a.forEach((r, i) => { b += r.iq - r.oq; t += "<tr><td>" + (i + 1) + "</td><td>" + r.pt + "</td><td>" + r.iq + "</td><td>" + r.di + " " + r.ti + "</td><td>" + r.oq + "</td><td>" + r.do1 + " " + r.to1 + "</td><td><b>" + b + "</b></td><td>" + r.st + "</td></tr>"; });
-  sBody.innerHTML = "<h3>المدرسة: " + cf.sn + " (" + cf.sid + ") | الصنف: " + a[0].nm + " (" + a[0].cd + ") | صفحة: " + a[0].pg + " | الرصيد: " + b + "</h3><table><thead><tr><th>م</th><th>الجهة</th><th>وارد</th><th>الإدخال</th><th>صادر</th><th>الإخراج</th><th>الرصيد</th><th>الحالة</th></tr></thead><tbody>" + t + "</tbody></table><p style='margin-top:30px;font-weight:bold'>أمين/ة العهدة: " + (cf.cu || "...........") + " &nbsp;&nbsp;&nbsp;&nbsp; مدير/ة المدرسة: " + (cf.c4 || "...........") + "</p>";
-  sBox.style.display = "block";
-}
-function rn() {
-  db.sort((a, b) => a.pg - b.pg || a.id - b.id);
-  var q = (qBox.value || "").trim().toLowerCase(), g = {}, h1 = "", h2 = "", h3 = "", h4 = "";
-  db.forEach(r => {
-    var k = r.pg + "|" + r.cd + "|" + r.nm;
-    if (!g[k]) g[k] = { pg: r.pg, nm: r.nm, cd: r.cd, st: r.st, b: 0 };
-    g[k].b += r.iq - r.oq; g[k].st = r.st;
-    if (q && !r.nm.toLowerCase().includes(q) && !r.cd.toLowerCase().includes(q) && String(r.pg) != q) return;
-    h1 += "<tr><td><b>" + r.pg + "</b></td><td>" + r.nm + "</td><td>" + r.cd + "</td><td>" + r.pt + "</td><td>" + r.iq + "</td><td>" + r.di + " " + r.ti + "</td><td>" + r.oq + "</td><td>" + r.do1 + " " + r.to1 + "</td><td><b>" + g[k].b + "</b></td><td>" + r.st + "</td><td class='np'><button onclick='op(\"" + k + "\")'>صنف</button> <button onclick='ed(" + r.id + ")'>تعديل</button> <button onclick='dl(" + r.id + ")'>X</button></td></tr>";
-  });
-  tb1.innerHTML = h1 || "<tr><td colspan='11'>لا توجد سجلات</td></tr>";
-  Object.keys(g).sort((a, b) => g[a].pg - g[b].pg).forEach((k, i) => {
-    var x = g[k], a = iv[k] != null ? iv[k] : x.b, df = a - x.b;
-    h2 += "<tr><td>" + (i + 1) + "</td><td>" + x.pg + "</td><td>" + x.nm + "</td><td>" + x.cd + "</td><td>" + x.b + "</td><td><input type='number' value='" + a + "' style='width:60px' onchange='ui(\"" + k + "\",this.value)'></td><td>" + (df == 0 ? "مطابق" : df) + "</td><td>" + x.st + "</td></tr>";
-    h3 += "<tr><td>" + (i + 1) + "</td><td>" + x.nm + "</td><td>" + x.cd + "</td><td>" + x.pg + "</td><td>" + x.st + "</td><td><b>" + x.b + "</b></td></tr>";
-    h4 += "<div style='border:1px dashed #000;padding:8px;text-align:center'><small>" + cf.sn + "</small><br><b>" + x.nm + "</b><br>الرمز: " + x.cd + " | صفحة: " + x.pg + "</div>";
-  });
-  tb2.innerHTML = h2; tb3.innerHTML = h3; tb4.innerHTML = h4;
-}
-</script>
-</body>
-</html>
+
+v
