@@ -123,7 +123,12 @@ function finishLogin(id, n, sec, pw) {
     if (!n) return alert("أدخلي اسم المدرسة");
     cf = { sn: n, sid: id, c2: sec, pw: pw };
     localStorage.setItem(curKey + "_cf", JSON.stringify(cf));
-    upCloud();
+   function upCloud() {
+  if (!curKey) return;
+  var s = document.createElement("script");
+  s.src = CLOUD + curKey + "&v=" + encodeURIComponent(JSON.stringify({ cf: cf, db: db, iv: iv })) + "&t=" + Date.now();
+  document.body.appendChild(s);
+}
   }
   db = JSON.parse(localStorage.getItem(curKey + "_db") || "[]");
   iv = JSON.parse(localStorage.getItem(curKey + "_iv") || "{}");
