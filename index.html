@@ -196,7 +196,13 @@
 
   <div id="p2" class="pg" style="display:none">
     <div class="box">
-      <div class="tbar"><h3 style="margin:0;color:#c85a17">📋 محضر الجرد السنوي</h3><button type="button" id="btnPrint2" class="btn b2 s np">🖨️ طباعة</button></div>
+      <div class="tbar">
+        <h3 style="margin:0;color:#c85a17">📋 محضر الجرد السنوي</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap" class="np">
+          <button type="button" id="btnExportInvExcel" class="btn g2 s">📊 تصدير Excel (لجنة في نهاية كل صفحة)</button>
+          <button type="button" id="btnPrint2" class="btn b2 s">🖨️ طباعة</button>
+        </div>
+      </div>
       <div style="overflow-x:auto">
         <table>
           <thead><tr><th>م</th><th>الصفحة</th><th>الصنف</th><th>الرمز</th><th>الموقع</th><th>الحالة</th><th>الرصيد الدفتري</th><th>الرصيد الفعلي</th><th>الفرق</th></tr></thead>
@@ -477,6 +483,133 @@ function rn(){
   el("lbls").innerHTML = cards.length ? cards.join("") : "<p>لا توجد ملصقات</p>";
 }
 
+function buildCommitteeBlockHtml() {
+  return (
+    '<tr style="height:10px"><td colspan="9" style="border:none"></td></tr>' +
+    '<tr>' +
+      '<td style="background:#e9ecef;font-weight:bold;border:1px solid #555;padding:7px;text-align:center">أعضاء اللجنة</td>' +
+      '<td colspan="2" style="background:#e9ecef;font-weight:bold;border:1px solid #555;padding:7px;text-align:center">رئيس اللجنة</td>' +
+      '<td colspan="2" style="background:#e9ecef;font-weight:bold;border:1px solid #555;padding:7px;text-align:center">عضو</td>' +
+      '<td colspan="2" style="background:#e9ecef;font-weight:bold;border:1px solid #555;padding:7px;text-align:center">عضو</td>' +
+      '<td colspan="2" style="background:#e9ecef;font-weight:bold;border:1px solid #555;padding:7px;text-align:center">عضو</td>' +
+    '</tr>' +
+    '<tr>' +
+      '<td style="background:#f3f4f6;font-weight:bold;border:1px solid #555;padding:7px;text-align:center">الوظيفة</td>' +
+      '<td colspan="2" style="border:1px solid #555;padding:8px"></td>' +
+      '<td colspan="2" style="border:1px solid #555;padding:8px"></td>' +
+      '<td colspan="2" style="border:1px solid #555;padding:8px"></td>' +
+      '<td colspan="2" style="border:1px solid #555;padding:8px"></td>' +
+    '</tr>' +
+    '<tr>' +
+      '<td style="background:#f3f4f6;font-weight:bold;border:1px solid #555;padding:7px;text-align:center">الاسم صريح</td>' +
+      '<td colspan="2" style="border:1px solid #555;padding:8px"></td>' +
+      '<td colspan="2" style="border:1px solid #555;padding:8px"></td>' +
+      '<td colspan="2" style="border:1px solid #555;padding:8px"></td>' +
+      '<td colspan="2" style="border:1px solid #555;padding:8px"></td>' +
+    '</tr>' +
+    '<tr>' +
+      '<td style="background:#f3f4f6;font-weight:bold;border:1px solid #555;padding:7px;text-align:center">التوقيع</td>' +
+      '<td colspan="2" style="border:1px solid #555;padding:12px"></td>' +
+      '<td colspan="2" style="border:1px solid #555;padding:12px"></td>' +
+      '<td colspan="2" style="border:1px solid #555;padding:12px"></td>' +
+      '<td colspan="2" style="border:1px solid #555;padding:12px"></td>' +
+    '</tr>' +
+    '<tr style="height:18px"><td colspan="9" style="border:none;page-break-after:always"></td></tr>'
+  );
+}
+
+function exportInventoryPerPageToExcel() {
+  var grps = groupsList();
+  var rowsPerPage = 20;
+  var schoolName = (cf && cf.sn) ? cf.sn : ("مدرسة رقم " + (cf.sid || ""));
+  var dirName = (cf && cf.dirAr) ? cf.dirAr : "";
+  var todayStr = new Date().toISOString().slice(0, 10);
+
+  var pagesHtml = "";
+  var chunks = [];
+  if (!grps.length) {
+    chunks.push([]);
+  } else {
+    for (var i = 0; i < grps.length; i += rowsPerPage) {
+      chunks.push(grps.slice(i, i + rowsPerPage));
+    }
+  }
+
+  chunks.forEach(function(chunk, pIdx) {
+    var pageNum = pIdx + 1;
+    pagesHtml +=
+      '<tr><td colspan="9" style="font-size:15px;font-weight:bold;text-align:center;padding:8px;background:#fff7f0;border:1px solid #555">محضر الجرد السنوي - صفحة (' + pageNum + ' من ' + chunks.length + ')</td></tr>' +
+      '<tr>' +
+        '<td colspan="3" style="border:1px solid #555;padding:6px;font-weight:bold">المدرسة: ' + esc(schoolName) + '</td>' +
+        '<td colspan="3" style="border:1px solid #555;padding:6px;font-weight:bold">المديرية: ' + esc(dirName) + '</td>' +
+        '<td colspan="3" style="border:1px solid #555;padding:6px;font-weight:bold">التاريخ: ' + esc(todayStr) + '</td>' +
+      '</tr>' +
+      '<tr style="background:#f7e2d2;font-weight:bold">' +
+        '<th style="border:1px solid #555;padding:6px">م</th>' +
+        '<th style="border:1px solid #555;padding:6px">الصفحة</th>' +
+        '<th style="border:1px solid #555;padding:6px">الصنف</th>' +
+        '<th style="border:1px solid #555;padding:6px">الرمز</th>' +
+        '<th style="border:1px solid #555;padding:6px">الموقع</th>' +
+        '<th style="border:1px solid #555;padding:6px">الحالة</th>' +
+        '<th style="border:1px solid #555;padding:6px">الرصيد الدفتري</th>' +
+        '<th style="border:1px solid #555;padding:6px">الرصيد الفعلي</th>' +
+        '<th style="border:1px solid #555;padding:6px">الفرق</th>' +
+      '</tr>';
+
+    if (!chunk.length) {
+      pagesHtml += '<tr><td colspan="9" style="border:1px solid #555;padding:10px;text-align:center">لا توجد أصناف مسجلة</td></tr>';
+    } else {
+      var pageBookSum = 0;
+      var pageActSum = 0;
+      chunk.forEach(function(g, idx) {
+        var globalIdx = pIdx * rowsPerPage + idx + 1;
+        var bookVal = Number(g.bal || 0);
+        var actVal = (iv && iv[g.key] && iv[g.key].actual !== undefined) ? Number(iv[g.key].actual) : bookVal;
+        var diffVal = actVal - bookVal;
+        pageBookSum += bookVal;
+        pageActSum += actVal;
+
+        pagesHtml +=
+          '<tr>' +
+            '<td style="border:1px solid #777;padding:5px;text-align:center">' + globalIdx + '</td>' +
+            '<td style="border:1px solid #777;padding:5px;text-align:center">' + esc(g.pg) + '</td>' +
+            '<td style="border:1px solid #777;padding:5px;text-align:right;font-weight:bold">' + esc(g.nm) + '</td>' +
+            '<td style="border:1px solid #777;padding:5px;text-align:center">' + esc(g.cd || "-") + '</td>' +
+            '<td style="border:1px solid #777;padding:5px;text-align:center">' + esc(g.rooms.join(" - ") || "-") + '</td>' +
+            '<td style="border:1px solid #777;padding:5px;text-align:center">جيد</td>' +
+            '<td style="border:1px solid #777;padding:5px;text-align:center">' + bookVal + '</td>' +
+            '<td style="border:1px solid #777;padding:5px;text-align:center">' + actVal + '</td>' +
+            '<td style="border:1px solid #777;padding:5px;text-align:center;font-weight:bold">' + diffVal + '</td>' +
+          '</tr>';
+      });
+
+      pagesHtml +=
+        '<tr style="background:#f3f4f6;font-weight:bold">' +
+          '<td colspan="6" style="border:1px solid #555;padding:6px;text-align:center">مجموع الصفحة (' + pageNum + ')</td>' +
+          '<td style="border:1px solid #555;padding:6px;text-align:center">' + pageBookSum + '</td>' +
+          '<td style="border:1px solid #555;padding:6px;text-align:center">' + pageActSum + '</td>' +
+          '<td style="border:1px solid #555;padding:6px;text-align:center">' + (pageActSum - pageBookSum) + '</td>' +
+        '</tr>';
+    }
+
+    pagesHtml += buildCommitteeBlockHtml();
+  });
+
+  var htmlDoc =
+    '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40" lang="ar" dir="rtl">' +
+    '<head><meta charset="utf-8"><style>body{font-family:Tahoma,Arial,sans-serif;direction:rtl}table{border-collapse:collapse;width:100%}</style></head>' +
+    '<body><table>' + pagesHtml + '</table></body></html>';
+
+  var blob = new Blob(["\uFEFF" + htmlDoc], { type: "application/vnd.ms-excel;charset=utf-8;" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "محضر_الجرد_لكل_صفحة_" + (cf.sid || "المدرسة") + "_" + todayStr + ".xls";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  notify("تم تصدير محضر الجرد مع لجنة الجرد في نهاية كل صفحة");
+}
+
 function exportJson(){
   var blob = new Blob([JSON.stringify({ cf: cf, db: db, iv: iv }, null, 2)], { type: "application/json" });
   var a = document.createElement("a");
@@ -518,6 +651,7 @@ el("btnReset").addEventListener("click", resetForm);
 el("btnSaveItem").addEventListener("click", sv);
 el("btnSaveSettings").addEventListener("click", saveSettings);
 el("btnExportJson").addEventListener("click", exportJson);
+if (el("btnExportInvExcel")) el("btnExportInvExcel").addEventListener("click", exportInventoryPerPageToExcel);
 el("q").addEventListener("input", rn);
 el("searchBy").addEventListener("change", rn);
 el("sortBy").addEventListener("change", function(){
